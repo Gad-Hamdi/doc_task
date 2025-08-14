@@ -1,0 +1,108 @@
+﻿@{
+    ViewData["Title"] = "Complete Appointment";
+}
+
+<h1>Complete Appointment with Doctor Name</h1>
+
+<form id="appointmentForm" method="get" action="#">
+    <div class="form-group">
+        <label for="patientName">Patient Name:</label>
+        <input type="text" class="form-control" id="patientName" name="patientName" required>
+    </div>
+    <div class="form-group">
+        <label for="appointmentDate">Appointment Date:</label>
+        <input type="date" class="form-control" id="appointmentDate" name="appointmentDate" required>
+        <small class="text-danger d-none" id="dateError">Cannot book on Thursday, Friday, or past dates</small>
+    </div>
+    <div class="form-group">
+        <label for="appointmentTime">Appointment Time:</label>
+        <input type="time" class="form-control" id="appointmentTime" name="appointmentTime" step="1800" required>
+        <small class="text-danger d-none" id="timeError">Appointments must be at :00 or :30</small>
+    </div>
+    <br />
+    <button type="submit" class="btn btn-primary" id="submitBtn">Complete Appointment</button>
+</form>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="successModalLabel">Appointment Completed</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Your appointment has been successfully completed. Thank you!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('appointmentDate').min = today;
+
+        // Validate date (not Thursday/Friday)
+        document.getElementById('appointmentDate').addEventListener('change', function() {
+            const selectedDate = new Date(this.value);
+            const day = selectedDate.getDay(); // 0=Sunday, 4=Thursday, 5=Friday
+            const errorElement = document.getElementById('dateError');
+
+            if (day === 4 || day === 5) {
+                errorElement.classList.remove('d-none');
+                this.setCustomValidity('Invalid day');
+            } else {
+                errorElement.classList.add('d-none');
+                this.setCustomValidity('');
+            }
+        });
+
+        // Validate time (half-hour intervals)
+        document.getElementById('appointmentTime').addEventListener('change', function() {
+            const minutes = this.value.split(':')[1];
+            const errorElement = document.getElementById('timeError');
+
+            if (minutes !== '00' && minutes !== '30') {
+                errorElement.classList.remove('d-none');
+                this.setCustomValidity('Invalid time');
+            } else {
+                errorElement.classList.add('d-none');
+                this.setCustomValidity('');
+            }
+        });
+
+        // Form submission
+        var appointmentForm = document.getElementById('appointmentForm');
+        appointmentForm.addEventListener('submit', function (e) {
+            // Additional validation for past dates
+            const selectedDate = new Date(document.getElementById('appointmentDate').value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            if (selectedDate < today) {
+                document.getElementById('dateError').classList.remove('d-none');
+                document.getElementById('dateError').textContent = 'Cannot book appointments in the past';
+                e.preventDefault();
+                return;
+            }
+
+            if (!appointmentForm.checkValidity()) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+            }
+
+            // Show the success modal after form submission
+            var myModal = new bootstrap.Modal(document.getElementById('successModal'), {
+                backdrop: 'static',
+                keyboard: false
+            });
+            myModal.show();
+
+            // Prevent the default form submission
+            e.preventDefault();
+        });
+    });
+</script>

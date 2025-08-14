@@ -1,0 +1,45 @@
+﻿@{
+    ViewData["Title"] = "Reservations Management";
+}
+
+<div class="container">
+    <h1 class="mb-4">Existing Appointments</h1>
+
+    <!-- Reservations Table Only -->
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Appointment Date</th>
+                        <th>Appointment Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Static Example Data -->
+                    <tr>
+                        <td>John Doe</td>
+                        <td>15 June 2023</td>
+                        <td>10:00 AM</td>
+                    </tr>
+                    <tr>
+                        <td>Jane Smith</td>
+                        <td>16 June 2023</td>
+                        <td>02:30 PM</td>
+                    </tr>
+                    
+                    <!-- Dynamic Data would be rendered here in a real app -->
+                    @* @foreach (var appointment in Model.Appointments)
+                    {
+                        <tr>
+                            <td>@appointment.PatientName</td>
+                            <td>@appointment.Date.ToString("dd MMMM yyyy")</td>
+                            <td>@appointment.Time.ToString("hh\\:mm")</td>
+                        </tr>
+                    } *@
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
